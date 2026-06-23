@@ -1,0 +1,17 @@
+{
+  "dataset_id": "beir/quora/dev",
+  "output_dir": "data\\processed",
+  "num_documents": 522931,
+  "num_queries": 5000,
+  "num_qrels": 7626,
+  "processed_at": "2026-06-12T18:48:39.532857+00:00",
+  "preprocessing_steps": [
+    "lowercase",
+    "remove_punctuation",
+    "tokenization",
+    "remove_stop_words",
+    "lemmatization",
+    "stemming",
+    "text_normalization"
+  ]
+}

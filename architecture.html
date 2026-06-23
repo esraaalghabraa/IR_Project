@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR System — Architecture Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    padding: 40px 32px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 22px; color: #f1f5f9; margin-bottom: 4px; }
+  h2 { font-size: 15px; color: #94a3b8; font-weight: 400; margin-bottom: 6px; }
+  .subtitle { font-size: 12px; color: #64748b; margin-bottom: 28px; }
+  hr { border: none; border-top: 1px solid #1e293b; margin: 24px 0; }
+
+  /* Legend */
+  .legend { display: flex; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #64748b; }
+  .legend-line { width: 32px; height: 2px; background: #3b82f6; }
+  .legend-dash { width: 32px; height: 0; border-top: 2px dashed #64748b; }
+
+  /* Layer */
+  .layer { margin-bottom: 8px; }
+  .layer-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .layer-bar { width: 4px; height: 30px; border-radius: 2px; flex-shrink: 0; }
+  .layer-title { font-size: 15px; font-weight: 600; color: #f1f5f9; }
+  .layer-subtitle { font-size: 12px; color: #64748b; }
+
+  /* Nodes grid */
+  .nodes { display: grid; gap: 12px; padding-right: 14px; }
+  .nodes-1 { grid-template-columns: 1fr; max-width: 320px; }
+  .nodes-2 { grid-template-columns: 1fr 1fr; }
+  .nodes-4 { grid-template-columns: repeat(4, 1fr); }
+  .nodes-8 { grid-template-columns: repeat(4, 1fr); }
+
+  .node {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .node-name { font-size: 14px; font-weight: 600; color: #f1f5f9; margin-bottom: 3px; }
+  .node-detail { font-size: 11px; font-family: 'Courier New', monospace; margin-bottom: 4px; }
+  .node-desc { font-size: 12px; color: #94a3b8; }
+
+  /* Arrow */
+  .arrow { display: flex; align-items: center; gap: 8px; padding-right: 14px; margin: 6px 0; }
+  .arrow-label { font-size: 11px; color: #64748b; }
+
+  /* Communication table */
+  .comm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .comm-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .comm-route { font-size: 12px; font-weight: 600; color: #f1f5f9; margin-bottom: 3px; }
+  .comm-how { font-size: 11px; font-family: 'Courier New', monospace; color: #3b82f6; margin-bottom: 2px; }
+  .comm-port { font-size: 11px; color: #64748b; }
+
+  /* Extra features */
+  .features { display: flex; flex-wrap: wrap; gap: 10px; }
+  .feat-pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+
+  @media (max-width: 768px) {
+    .nodes-8, .nodes-4 { grid-template-columns: repeat(2, 1fr); }
+    .nodes-2 { grid-template-columns: 1fr; }
+    .comm-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<h1>بنية نظام استرجاع المعلومات</h1>
+<h2>Information Retrieval System — Service Oriented Architecture (SOA)</h2>
+<p class="subtitle">Dataset: BEIR / Quora · 522,931 documents · Python + FastAPI + Streamlit</p>
+
+<hr>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-line"></div> HTTP / REST (httpx)</div>
+  <div class="legend-item"><div class="legend-dash"></div> Direct Python call</div>
+</div>
+
+<!-- Layer 1: User -->
+<div class="layer">
+  <div class="layer-header">
+    <div class="layer-bar" style="background:#3b82f6"></div>
+    <div>
+      <div class="layer-title">طبقة المستخدم</div>
+      <div class="layer-subtitle">User Layer</div>
+    </div>
+  </div>
+  <div class="nodes nodes-1">
+    <div class="node" style="border-right: 3px solid #3b82f6;">
+      <div class="node-name">Streamlit UI</div>
+      <div class="node-detail" style="color:#3b82f6">app.py · port 8501</div>
+      <div class="node-desc">Live Search · Search History · System Performance Dashboard</div>
+    </div>
+  </div>
+</div>
+
+<!-- Arrow 1 -->
+<div class="arrow">
+  <svg width="24" height="20" viewBox="0 0 24 20"><line x1="12" y1="0" x2="12" y2="14" stroke="#3b82f6" stroke-width="2"/><polygon points="12,20 7,10 17,10" fill="#3b82f6"/></svg>
+  <span class="arrow-label">HTTP POST /search</span>
+</div>
+
+<!-- Layer 2: Gateway -->
+<div class="layer">
+  <div class="layer-header">
+    <div class="layer-bar" style="background:#8b5cf6"></div>
+    <div>
+      <div class="layer-title">بوابة API</div>
+      <div class="layer-subtitle">API Gateway Layer</div>
+    </div>
+  </div>
+  <div class="nodes nodes-1">
+    <div class="node" style="border-right: 3px solid #8b5cf6;">
+      <div class="node-name">API Gateway</div>
+      <div class="node-detail" style="color:#8b5cf6">gateway.py · port 8000</div>
+      <div class="node-desc">Routing · Load balancing · Single entry point</div>
+    </div>
+  </div>
+</div>
+
+<!-- Arrow 2 -->
+<div class="arrow">
+  <svg width="24" height="20" viewBox="0 0 24 20"><line x1="12" y1="0" x2="12" y2="14" stroke="#3b82f6" stroke-width="2"/><polygon points="12,20 7,10 17,10" fill="#3b82f6"/></svg>
+  <span class="arrow-label">routes to service</span>
+</div>
+
+<!-- Layer 3: Exposed Services -->
+<div class="layer">
+  <div class="layer-header">
+    <div class="layer-bar" style="background:#14b8a6"></div>
+    <div>
+      <div class="layer-title">طبقة الخدمات المكشوفة</div>
+      <div class="layer-subtitle">Exposed Services Layer</div>
+    </div>
+  </div>
+  <div class="nodes nodes-2">
+    <div class="node" style="border-right: 3px solid #14b8a6;">
+      <div class="node-name">Retrieval API</div>
+      <div class="node-detail" style="color:#14b8a6">retrieval_api.py · port 8001</div>
+      <div class="node-desc">/search · /models · /health</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #14b8a6;">
+      <div class="node-name">Evaluation API</div>
+      <div class="node-detail" style="color:#14b8a6">evaluation_api.py · port 8002</div>
+      <div class="node-desc">/results · /run · /health</div>
+    </div>
+  </div>
+</div>
+
+<!-- Arrow 3 -->
+<div class="arrow">
+  <svg width="24" height="20" viewBox="0 0 24 20"><line x1="12" y1="0" x2="12" y2="14" stroke="#3b82f6" stroke-width="2"/><polygon points="12,20 7,10 17,10" fill="#3b82f6"/></svg>
+  <span class="arrow-label">calls core logic</span>
+</div>
+
+<!-- Layer 4: Core Logic -->
+<div class="layer">
+  <div class="layer-header">
+    <div class="layer-bar" style="background:#f97316"></div>
+    <div>
+      <div class="layer-title">طبقة المنطق الأساسي</div>
+      <div class="layer-subtitle">Core Business Logic Layer</div>
+    </div>
+  </div>
+  <div class="nodes nodes-8">
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">Preprocessing</div>
+      <div class="node-detail" style="color:#f97316">preprocessing_service.py</div>
+      <div class="node-desc">Tokenize · Stem · Lemmatize · Stop-words (NLTK)</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">Query Refinement</div>
+      <div class="node-detail" style="color:#f97316">query_refinement_service.py</div>
+      <div class="node-desc">Spell · Expansion · Synonyms (WordNet)</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">TF-IDF Service</div>
+      <div class="node-detail" style="color:#f97316">tfidf_service.py</div>
+      <div class="node-desc">VSM · Cosine Similarity</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">BM25 Service</div>
+      <div class="node-detail" style="color:#f97316">bm25_service.py</div>
+      <div class="node-desc">BM25+ · Dynamic k1/b params</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">Embedding Service</div>
+      <div class="node-detail" style="color:#f97316">embedding_service.py</div>
+      <div class="node-desc">Sentence Transformers · FAISS</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">Hybrid Serial</div>
+      <div class="node-detail" style="color:#f97316">hybrid_serial_service.py</div>
+      <div class="node-desc">TF-IDF → BM25 → Embedding</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">Hybrid Parallel</div>
+      <div class="node-detail" style="color:#f97316">hybrid_parallel_service.py</div>
+      <div class="node-desc">RRF Fusion · Dynamic BM25</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #f97316;">
+      <div class="node-name">Evaluation</div>
+      <div class="node-detail" style="color:#f97316">evaluation_service.py</div>
+      <div class="node-desc">MAP · Recall · P@10 · nDCG</div>
+    </div>
+  </div>
+</div>
+
+<!-- Arrow 4 -->
+<div class="arrow">
+  <svg width="24" height="20" viewBox="0 0 24 20"><line x1="12" y1="0" x2="12" y2="14" stroke="#3b82f6" stroke-width="2"/><polygon points="12,20 7,10 17,10" fill="#3b82f6"/></svg>
+  <span class="arrow-label">reads / writes</span>
+</div>
+
+<!-- Layer 5: Data -->
+<div class="layer">
+  <div class="layer-header">
+    <div class="layer-bar" style="background:#ef4444"></div>
+    <div>
+      <div class="layer-title">طبقة البيانات</div>
+      <div class="layer-subtitle">Data Layer</div>
+    </div>
+  </div>
+  <div class="nodes nodes-4">
+    <div class="node" style="border-right: 3px solid #ef4444;">
+      <div class="node-name">BEIR/Quora Dataset</div>
+      <div class="node-detail" style="color:#ef4444">documents.jsonl · 522K docs</div>
+      <div class="node-desc">ir-datasets · 5K queries · 7.6K qrels</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #ef4444;">
+      <div class="node-name">Inverted Index</div>
+      <div class="node-detail" style="color:#ef4444">index.pkl</div>
+      <div class="node-desc">Term → DocIDs mapping</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #ef4444;">
+      <div class="node-name">FAISS Vector Store</div>
+      <div class="node-detail" style="color:#ef4444">faiss.index</div>
+      <div class="node-desc">Dense embeddings · ANN search</div>
+    </div>
+    <div class="node" style="border-right: 3px solid #ef4444;">
+      <div class="node-name">TF-IDF Matrix</div>
+      <div class="node-detail" style="color:#ef4444">tfidf_matrix.npz</div>
+      <div class="node-desc">Sparse document-term matrix</div>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Communication -->
+<h1 style="margin-bottom:16px">طريقة التواصل بين الخدمات</h1>
+<div class="comm-grid">
+  <div class="comm-card">
+    <div class="comm-route">Streamlit UI → API Gateway</div>
+    <div class="comm-how">HTTP REST (httpx async)</div>
+    <div class="comm-port">port 8000</div>
+  </div>
+  <div class="comm-card">
+    <div class="comm-route">API Gateway → Retrieval API</div>
+    <div class="comm-how">HTTP forward (httpx)</div>
+    <div class="comm-port">port 8001</div>
+  </div>
+  <div class="comm-card">
+    <div class="comm-route">API Gateway → Evaluation API</div>
+    <div class="comm-how">HTTP forward (httpx)</div>
+    <div class="comm-port">port 8002</div>
+  </div>
+  <div class="comm-card">
+    <div class="comm-route">Retrieval API → Core Services</div>
+    <div class="comm-how">Direct Python import</div>
+    <div class="comm-port">—</div>
+  </div>
+  <div class="comm-card">
+    <div class="comm-route">Evaluation API → Core Services</div>
+    <div class="comm-how">Direct Python import</div>
+    <div class="comm-port">—</div>
+  </div>
+  <div class="comm-card">
+    <div class="comm-route">Core Services → Data Layer</div>
+    <div class="comm-how">File I/O / pickle / npz</div>
+    <div class="comm-port">—</div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Extra Features -->
+<h1 style="margin-bottom:14px">الميزات الإضافية المطبّقة</h1>
+<div class="features">
+  <div class="feat-pill">Vector Store (FAISS)</div>
+  <div class="feat-pill">Dynamic BM25 Parameters</div>
+  <div class="feat-pill">Search History</div>
+  <div class="feat-pill">WordNet Query Refinement</div>
+  <div class="feat-pill">NLTK Preprocessing</div>
+</div>
+
+<p style="margin-top:32px; font-size:11px; color:#334155; text-align:center">
+  Damascus University · Information Retrieval Project 2026 · Esraa Al Ghabra
+</p>
+
+</body>
+</html>
